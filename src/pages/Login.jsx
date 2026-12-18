@@ -1,139 +1,191 @@
-import React, { useContext, useState, useEffect } from "react";
-import { AdminContext } from "../context/AdminContext";
-import { DoctorContext } from "../context/DoctorContext";
+import React, { useContext, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { toast } from "react-toastify";
-import { useNavigate } from "react-router-dom";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { LuHeartPulse, LuShieldCheck } from "react-icons/lu";
+import { AdminContext } from "../context/AdminContext";
+import { DoctorContext } from "../context/DoctorContext";
 
 const Login = () => {
-  //we use this state to switch b/w admin and doctor
   const [state, setState] = useState("Admin");
   const navigate = useNavigate();
-  //it is used to store the email and password
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  // toggle password visibility
   const [showPassword, setShowPassword] = useState(false);
 
-  const { setAToken, backendUrl, aToken } = useContext(AdminContext); //importing token and backendurl to make connection
-  const { dToken, setDToken } = useContext(DoctorContext); //importing token and backendurl to make connection
+  const { setAToken, backendUrl, aToken } = useContext(AdminContext);
+  const { dToken, setDToken } = useContext(DoctorContext);
 
-  // define onsubmit function in where user enters data that data should be pass therefore we defined in form tag
   const onSubmitHandler = async (event) => {
-    event.preventDefault(); //this stops the reloading the page
+    event.preventDefault();
 
     try {
-      // if the user is admin call the admin api from backend or else call doctor api from backend
-      // for this we use axios library
       if (state === "Admin") {
-        // hear we send email and password to backend to generate token for the admin
-        const { data } = await axios.post(
-          backendUrl + "/api/admin/login",
-          { email, password }
-        );
+        const { data } = await axios.post(backendUrl + "/api/admin/login", {
+          email,
+          password,
+        });
         if (data.success) {
-          // if the emali and password is correct token is generted
-          localStorage.setItem("aToken", data.token); //when user came next time this token is stored in the localstorage
-          setAToken(data.token); //set that token but it is valid for some time
+          localStorage.setItem("aToken", data.token);
+          setAToken(data.token);
         } else {
-          toast.error(data.message); //it generate alert message for user when they enter invalid data
+          toast.error(data.message);
         }
       } else {
-       
-        const { data } = await axios.post(
-          backendUrl + "/api/doctor/login",
-          { email, password }
-        );
+        const { data } = await axios.post(backendUrl + "/api/doctor/login", {
+          email,
+          password,
+        });
 
         if (data.success) {
-          // if the emali and password is correct token is generted
-          localStorage.setItem("dToken", data.token); //when user came next time this token is stored in the localstorage
-          setDToken(data.token); //set that token but it is valid for some time
-          console.log(data.token);
+          localStorage.setItem("dToken", data.token);
+          setDToken(data.token);
         } else {
-          toast.error(data.message); //it generate alert message for user when they enter invalid data
+          toast.error(data.message);
         }
-
       }
     } catch (error) {
-      toast.error(error.message);      
+      toast.error(error.message);
     }
   };
 
-  useEffect(()=>{ // it is used to redirect to admin dashboard when admin has token
-
-    if (aToken) {
-      navigate('/') //if token is there navigate to admin dashboard
+  useEffect(() => {
+    if (aToken || dToken) {
+      navigate("/");
     }
-
-  },[aToken]) //dependency array, when atoken changes useEffect will run
+  }, [aToken, dToken, navigate]);
 
   return (
-    <form onSubmit={onSubmitHandler} className="min-h-[80vh] flex items-center">
-      <div className="flex flex-col gap-3 m-auto items-start p-8 min-w-[340px] sm:min-w-96 border rounded-xl text-sm shadow-lg">
-        <p className="text-2xl font-semibold m-auto">
-          <span className="text-primary">{state}</span> Login
-        </p>
+    <div className="min-h-screen flex items-center justify-center px-4 py-10 bg-surface">
+      <form
+        onSubmit={onSubmitHandler}
+        className="w-full max-w-md card-surface p-7 sm:p-9 shadow-sm"
+      >
+        <div className="flex items-center justify-between gap-3 mb-5">
+          <div className="flex items-center gap-2.5">
+            <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary-dark to-primary text-white flex items-center justify-center shadow-xs">
+              <LuHeartPulse className="w-5 h-5" />
+            </span>
+            <span className="font-heading text-xl font-extrabold tracking-tight text-ink">
+              Docora
+            </span>
+          </div>
 
-        {/* Email input */}
-        <div className="w-full">
-          <p>Email</p>
-          <input
-            onChange={(e) => setEmail(e.target.value)}
-            value={email}
-            className="border border-gray-400 rounded w-full p-2 mt-1"
-            type="email"
-            required
-          />
-        </div>
-
-        {/* Password input with show/hide */}
-        <div className="w-full relative">
-          <p>Password</p>
-          <input
-            onChange={(e) => setPassword(e.target.value)}
-            value={password}
-            className="border border-gray-400 rounded w-full p-2 mt-1 pr-10"
-            type={showPassword ? "text" : "password"}
-            required
-          />
-          <span
-            className="absolute right-3 top-[38px] cursor-pointer text-gray-600"
-            onClick={() => setShowPassword(!showPassword)}
-          >
-            {showPassword ? <FaEyeSlash /> : <FaEye />}
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-light px-3 py-1 text-xs font-semibold text-primary-dark">
+            <LuShieldCheck className="w-3.5 h-3.5 text-primary" />
+            <span>Staff Portal</span>
           </span>
         </div>
 
-        <button className="bg-primary text-white w-full py-2 rounded-md text-base">
-          Login
-        </button>
+        {/* Role Switcher */}
+        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-surface border border-border mb-6">
+          {["Admin", "Doctor"].map((role) => {
+            const active = state === role;
+            return (
+              <button
+                key={role}
+                type="button"
+                onClick={() => setState(role)}
+                className={`py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all ${
+                  active
+                    ? "bg-primary text-white shadow-xs"
+                    : "text-muted hover:text-ink"
+                }`}
+              >
+                {role} Login
+              </button>
+            );
+          })}
+        </div>
 
-        {/* Toggle between Admin / Doctor */}
-        {state === "Admin" ? (
-          <p>
-            Doctor Login?{" "}
-            <span
-              className="text-primary underline cursor-pointer"
-              onClick={() => setState("Doctor")}
+        <h1 className="text-2xl font-bold text-ink">
+          <span className="text-primary-dark">{state}</span> Login
+        </h1>
+        <p className="mt-1 text-sm text-muted">
+          Sign in to access your Docora {state.toLowerCase()} dashboard.
+        </p>
+
+        <div className="mt-6 flex flex-col gap-4 text-sm">
+          <div>
+            <label
+              htmlFor="staff-email"
+              className="block font-semibold text-ink mb-1.5"
             >
-              Click here
-            </span>
-          </p>
-        ) : (
-          <p>
-            Admin Login?{" "}
-            <span
-              className="text-primary underline cursor-pointer"
-              onClick={() => setState("Admin")}
+              Email
+            </label>
+            <input
+              id="staff-email"
+              onChange={(e) => setEmail(e.target.value)}
+              value={email}
+              className="input-field"
+              type="email"
+              placeholder="name@docora.com"
+              required
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="staff-password"
+              className="block font-semibold text-ink mb-1.5"
             >
-              Click here
-            </span>
-          </p>
-        )}
-      </div>
-    </form>
+              Password
+            </label>
+            <div className="relative">
+              <input
+                id="staff-password"
+                onChange={(e) => setPassword(e.target.value)}
+                value={password}
+                className="input-field pr-11"
+                type={showPassword ? "text" : "password"}
+                placeholder="Enter your password"
+                required
+              />
+              <button
+                type="button"
+                aria-label={showPassword ? "Hide Password" : "Show Password"}
+                title={showPassword ? "Hide Password" : "Show Password"}
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-muted hover:text-primary transition-colors"
+                onClick={() => setShowPassword((prev) => !prev)}
+              >
+                {showPassword ? <FaEyeSlash /> : <FaEye />}
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" className="btn-primary w-full py-3 mt-2 text-sm">
+            Login as {state}
+          </button>
+        </div>
+
+        <div className="mt-6 pt-5 border-t border-border text-center text-sm text-muted">
+          {state === "Admin" ? (
+            <p>
+              Doctor Login?{" "}
+              <button
+                type="button"
+                className="font-semibold text-primary-dark hover:text-primary underline underline-offset-4"
+                onClick={() => setState("Doctor")}
+              >
+                Click here
+              </button>
+            </p>
+          ) : (
+            <p>
+              Admin Login?{" "}
+              <button
+                type="button"
+                className="font-semibold text-primary-dark hover:text-primary underline underline-offset-4"
+                onClick={() => setState("Admin")}
+              >
+                Click here
+              </button>
+            </p>
+          )}
+        </div>
+      </form>
+    </div>
   );
 };
 

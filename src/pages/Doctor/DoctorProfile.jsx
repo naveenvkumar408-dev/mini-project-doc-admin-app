@@ -1,105 +1,213 @@
-import React, { useContext, useEffect } from 'react'
-import { DoctorContext } from '../../context/DoctorContext'
-import { AppContext } from '../../context/AppContext'
-import { useState } from 'react'
-import axios from 'axios'
-import { toast } from 'react-toastify'
+import React, { useContext, useEffect, useState } from "react";
+import axios from "axios";
+import { toast } from "react-toastify";
+import {
+  LuMapPin,
+  LuPencil,
+  LuSave,
+  LuStethoscope,
+} from "react-icons/lu";
+import { DoctorContext } from "../../context/DoctorContext";
+import { AppContext } from "../../context/AppContext";
 
 const DoctorProfile = () => {
-
-  const {dToken, profileData, getProfileData, setProfileData,  backendUrl} = useContext(DoctorContext)
-  const {currency} = useContext(AppContext)
-
-  const [isEdit, setIsEdit] = useState(false)
+  const { dToken, profileData, getProfileData, setProfileData, backendUrl } =
+    useContext(DoctorContext);
+  const { currency } = useContext(AppContext);
+  const [isEdit, setIsEdit] = useState(false);
 
   const updateProfile = async () => {
-
     try {
-      
       const updateData = {
-        address : profileData.address,
-        fees : profileData.fees,
-        available : profileData.available
-      }
+        address: profileData.address,
+        fees: profileData.fees,
+        available: profileData.available,
+      };
 
-      const {data} = await axios.post(backendUrl + '/api/doctor/update-profile', updateData, {headers:{dToken}})//we provide token to check whether user is authorized or not
+      const { data } = await axios.post(
+        backendUrl + "/api/doctor/update-profile",
+        updateData,
+        { headers: { dToken } }
+      );
 
       if (data.success) {
-        toast.success(data.message)//if authorized set profile data
-        setIsEdit(false)
-        getProfileData()
+        toast.success(data.message);
+        setIsEdit(false);
+        getProfileData();
       } else {
-        toast.error(data.message) //api error or server error
+        toast.error(data.message);
       }
-
     } catch (error) {
-      toast.error(error.message) //server error
-      console.log(error)
+      toast.error(error.message);
+      console.log(error);
     }
+  };
 
-  }
-
-  useEffect(()=>{
+  useEffect(() => {
     if (dToken) {
-        getProfileData()
+      getProfileData();
     }
-  },[dToken])
+  }, [dToken, getProfileData]);
 
-  return profileData && (
-    <div>
-      
-      <div className='flex flex-col gap-4 m-5'>
+  return (
+    profileData && (
+      <div className="max-w-5xl space-y-5">
         <div>
-          <img className='bg-primary/80 w-full sm:max-w-64 rounded-lg' src={profileData.image} alt="" />
+          <span className="inline-block rounded-full bg-accent-light px-3 py-1 text-xs font-semibold text-primary-dark">
+            Account Settings
+          </span>
+          <h1 className="mt-2 text-2xl font-bold text-ink">Doctor Profile</h1>
         </div>
-        <div className='flex-1 border border-stone-100 rounded-lg p-8 py-7 w-[300%] bg-white'>
 
-          {/* doc info : name,degree,experience */}
-
-          <p className='flex items-center gap-2 text-3xl font-medium text-gray-700'>{profileData.name}</p>
-          <div className='flex items-center gap-2 mt-1 text-gray-600'>
-            <p>{profileData.degree} - {profileData.speciality}</p>
-            <button className='py-0.5 px-2 border text-xs rounded-full'>{profileData.experience}</button>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Portrait */}
+          <div className="lg:col-span-4 rounded-2xl border border-border bg-gradient-to-b from-accent-light/55 to-white overflow-hidden flex items-end justify-center min-h-[260px]">
+            <img
+              className="w-full h-full max-h-[340px] object-cover object-top"
+              src={profileData.image}
+              alt={profileData.name}
+            />
           </div>
 
-          {/* doc about */}
+          {/* Info Card */}
+          <div className="lg:col-span-8 card-surface p-6 sm:p-8 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-border">
+              <div>
+                <h2 className="text-2xl sm:text-3xl font-bold text-ink">
+                  {profileData.name}
+                </h2>
+                <div className="mt-2 flex flex-wrap items-center gap-2.5 text-sm">
+                  <span className="inline-flex items-center gap-1.5 font-medium text-muted">
+                    <LuStethoscope className="w-4 h-4 text-primary" />
+                    {profileData.degree} — {profileData.speciality}
+                  </span>
+                  <span className="inline-flex items-center rounded-full bg-accent-light/70 px-3 py-0.5 text-xs font-semibold text-primary-dark">
+                    {profileData.experience}
+                  </span>
+                </div>
+              </div>
 
-          <div>
-            <p className='flex items-center gap-1 text-sm font-medium text-neutral-800 mt-3'>About:</p>
-            <p className='text-sm text-gray-600 max-w-[700px] mt-1'>
-              {profileData.about}
-            </p>
+              {isEdit ? (
+                <button
+                  type="button"
+                  onClick={updateProfile}
+                  className="btn-primary px-6 py-2.5 shrink-0"
+                >
+                  <LuSave className="w-4 h-4" />
+                  <span>Save</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setIsEdit(true)}
+                  className="btn-outline-emerald px-6 py-2.5 shrink-0"
+                >
+                  <LuPencil className="w-4 h-4" />
+                  <span>Edit</span>
+                </button>
+              )}
+            </div>
+
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-muted">
+                About
+              </p>
+              <p className="mt-2 text-sm text-muted leading-relaxed">
+                {profileData.about}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-border text-sm">
+              <div className="rounded-xl bg-surface border border-border p-4">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+                  Appointment Fee
+                </p>
+                <div className="mt-2 flex items-center gap-2 font-bold text-ink text-lg">
+                  <span className="text-primary-dark">{currency}</span>
+                  {isEdit ? (
+                    <input
+                      type="number"
+                      className="input-field max-w-[140px]"
+                      onChange={(e) =>
+                        setProfileData((prev) => ({
+                          ...prev,
+                          fees: e.target.value,
+                        }))
+                      }
+                      value={profileData.fees}
+                      aria-label="Appointment Fee"
+                    />
+                  ) : (
+                    <span>{profileData.fees}</span>
+                  )}
+                </div>
+              </div>
+
+              <div className="rounded-xl bg-surface border border-border p-4">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted flex items-center gap-1.5">
+                  <LuMapPin className="w-3.5 h-3.5 text-primary" />
+                  <span>Clinic Address</span>
+                </p>
+                {isEdit ? (
+                  <div className="mt-2 flex flex-col gap-2">
+                    <input
+                      type="text"
+                      className="input-field"
+                      onChange={(e) =>
+                        setProfileData((prev) => ({
+                          ...prev,
+                          address: { ...prev.address, line1: e.target.value },
+                        }))
+                      }
+                      value={profileData.address.line1}
+                      aria-label="Address line 1"
+                    />
+                    <input
+                      type="text"
+                      className="input-field"
+                      onChange={(e) =>
+                        setProfileData((prev) => ({
+                          ...prev,
+                          address: { ...prev.address, line2: e.target.value },
+                        }))
+                      }
+                      value={profileData.address.line2}
+                      aria-label="Address line 2"
+                    />
+                  </div>
+                ) : (
+                  <p className="mt-2 text-sm text-ink/85 leading-relaxed">
+                    {profileData.address.line1}
+                    <br />
+                    {profileData.address.line2}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="pt-2">
+              <label className="inline-flex items-center gap-2.5 text-sm font-medium text-ink cursor-pointer select-none">
+                <input
+                  onChange={() =>
+                    isEdit &&
+                    setProfileData((prev) => ({
+                      ...prev,
+                      available: !prev.available,
+                    }))
+                  }
+                  checked={profileData.available}
+                  type="checkbox"
+                  disabled={!isEdit}
+                  className="w-4 h-4 rounded accent-primary cursor-pointer disabled:cursor-not-allowed"
+                />
+                <span>Available for appointments</span>
+              </label>
+            </div>
           </div>
-
-          <p className='text-gray-600 font-medium mt-4'>
-            Appointment Fee: <span className='text-gray-800'>{currency} {isEdit ? <input type='number' onChange={(e)=>setProfileData(prev => ({...prev, fees: e.target.value}))} value={profileData.fees}></input> :profileData.fees}</span>
-          </p>
-
-          <div className='flex gap-2 py-2'>
-            <p>Address:</p>
-            <p className='text-sm'>
-              {isEdit ? <input type='text' onChange={(e)=>setProfileData(prev => ({...prev,address:{...prev.address,line1:e.target.value}}))} value={profileData.address.line1}></input> : profileData.address.line1}
-              <br />
-              {isEdit ? <input type='text' onChange={(e)=>setProfileData(prev => ({...prev,address:{...prev.address,line2:e.target.value}}))} value={profileData.address.line2}></input> : profileData.address.line2}
-            </p>
-          </div>
-
-          <div className='flex gap-1 pt-2'>
-            <input onChange={()=> isEdit && setProfileData(prev => ({...prev,available: !prev.available}))} checked={profileData.available} type="checkbox" />
-            <label htmlFor="">Available</label>
-          </div>
-
-          {
-            isEdit
-            ? <button onClick={updateProfile} className='px-4 py-1 border text-sm rounded-full mt-5 hover:bg-blue-500 hover:text-white transition-all'>Save</button> //change to save after implementing update api
-            : <button onClick={()=>setIsEdit(true)} className='px-4 py-1 border text-sm rounded-full mt-5 hover:bg-blue-500 hover:text-white transition-all'>Edit</button>
-          }
-
         </div>
       </div>
+    )
+  );
+};
 
-    </div>
-  )
-}
-
-export default DoctorProfile
+export default DoctorProfile;

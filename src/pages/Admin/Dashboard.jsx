@@ -1,89 +1,156 @@
-import React from "react";
-import { useContext, useEffect } from "react";
-import { AdminContext } from "../../context/AdminContext";
-import { assets } from "../../assets/assets";
-import { AppContext } from "../../context/AppContext";
+import React, { useContext, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import {
+  LuCalendarCheck,
+  LuCircleCheck,
+  LuCircleX,
+  LuClock,
+  LuListChecks,
+  LuStethoscope,
+  LuUsers,
+} from "react-icons/lu";
+import { AdminContext } from "../../context/AdminContext";
+import { AppContext } from "../../context/AppContext";
 
 const Dashboard = () => {
-  const { aToken, getDashData, dashData,cancelAppointment } = useContext(AdminContext); 
-  const navigate = useNavigate()
+  const { aToken, getDashData, dashData, cancelAppointment } =
+    useContext(AdminContext);
+  const navigate = useNavigate();
   const { slotDateFormat } = useContext(AppContext);
 
   useEffect(() => {
     if (aToken) {
       getDashData();
-      navigate('/admin-dashboard')
+      navigate("/admin-dashboard");
     }
-  }, [aToken]);
+  }, [aToken, getDashData, navigate]);
+
+  const stats = dashData
+    ? [
+        {
+          label: "Doctors",
+          value: dashData.doctors,
+          icon: LuStethoscope,
+          onClick: () => navigate("/doctor-list"),
+        },
+        {
+          label: "Appointments",
+          value: dashData.appointments,
+          icon: LuCalendarCheck,
+          onClick: () => navigate("/all-appointments"),
+        },
+        {
+          label: "Patients",
+          value: dashData.patients,
+          icon: LuUsers,
+        },
+      ]
+    : [];
 
   return (
     dashData && (
-      <div className="m-5">
-        <div className="flex flex-wrap gap-3">
-          <div className="flex items-center gap-2 bg-white p-4 min-w-52 rounded border-2 border-gray-100 cursor-pointer hover:scale-105 transition-all">
-            <img className="w-14" src={assets.doctor_icon} alt="" />
-            <div>
-              <p className="text-xl font-semibold text-gray-600">
-                {dashData.doctors}
-              </p>
-              <p className="text-gray-400">Doctors</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 bg-white p-4 min-w-52 rounded border-2 border-gray-100 cursor-pointer hover:scale-105 transition-all">
-            <img className="w-14" src={assets.appointments_icon} alt="" />
-            <div>
-              <p className="text-xl font-semibold text-gray-600">
-                {dashData.appointments}
-              </p>
-              <p className="text-gray-400">Appointments</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 bg-white p-4 min-w-52 rounded border-2 border-gray-100 cursor-pointer hover:scale-105 transition-all">
-            <img className="w-14" src={assets.patients_icon} alt="" />
-            <div>
-              <p className="text-xl font-semibold text-gray-600">
-                {dashData.patients}
-              </p>
-              <p className="text-gray-400">Patients</p>
-            </div>
-          </div>
+      <div className="max-w-6xl space-y-6">
+        <div>
+          <span className="inline-block rounded-full bg-accent-light px-3 py-1 text-xs font-semibold text-primary-dark">
+            Admin Overview
+          </span>
+          <h1 className="mt-2 text-2xl sm:text-3xl font-bold text-ink">
+            Dashboard
+          </h1>
+          <p className="mt-1 text-sm text-muted">
+            Monitor doctors, scheduled visits, and recent booking activity.
+          </p>
         </div>
 
-        <div className="bg-white">
-          <div className="flex items-center gap-2.5 px-4 py-4 mt-10 rounded-t border">
-            <img src={assets.list_icon} alt="" />
-            <p className="font-semibold">Latest Booking</p>
-          </div>
-
-          <div className="pt-4 border border-t-0">
-            {dashData.latestappointments.map((item, index) => (
+        {/* KPI Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {stats.map((stat) => {
+            const Icon = stat.icon;
+            return (
               <div
-                className="flex items-center px-6 py-3 gap-3 hover:bg-gray-100"
-                key={index}
+                key={stat.label}
+                onClick={stat.onClick}
+                className={`card-surface p-5 flex items-center gap-4 transition-all duration-200 ${
+                  stat.onClick
+                    ? "cursor-pointer hover:-translate-y-0.5 hover:border-secondary/70 hover:shadow-md"
+                    : ""
+                }`}
               >
-                <img
-                  className="rounded-full w-10"
-                  src={item.docData.image}
-                  alt=""
-                />
-                <div className="flex-1 text-sm">
-                  <p className="text-gray-800">{item.docData.name}</p>
-                  <p className="text-gray-600">
-                    {slotDateFormat(item.slotDate)}
+                <span className="w-13 h-13 rounded-2xl bg-accent-light/70 text-primary-dark flex items-center justify-center shrink-0">
+                  <Icon className="w-6 h-6" />
+                </span>
+                <div>
+                  <p className="text-2xl font-bold text-ink">{stat.value}</p>
+                  <p className="text-xs sm:text-sm font-medium text-muted">
+                    {stat.label}
                   </p>
                 </div>
-                  {
-                    item.cancelled
-                    ? <p className='text-red-500 text-xs font-medium'>Cancelled</p>
-                    : item.isCompleted
-                      ? <p className='text-green-500 text-xs font-medium'>Completed</p>
-                      : <div className='flex'>
-                          <img onClick={()=>cancelAppointment(item._id)} className='w-10 cursor-pointer' src={assets.cancel_icon} alt="" />
-                        </div>
-                  }
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Latest Bookings */}
+        <div className="card-surface overflow-hidden">
+          <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-border bg-white">
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-lg bg-accent-light/70 text-primary flex items-center justify-center">
+                <LuListChecks className="w-4 h-4" />
+              </span>
+              <h2 className="text-base font-bold text-ink">Latest Bookings</h2>
+            </div>
+            <span className="text-xs font-medium text-muted">
+              {dashData.latestappointments.length} recent
+            </span>
+          </div>
+
+          <div className="divide-y divide-border">
+            {dashData.latestappointments.map((item, index) => (
+              <div
+                key={item._id || index}
+                className="flex items-center justify-between gap-4 px-5 sm:px-6 py-4 hover:bg-surface/80 transition-colors"
+              >
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <img
+                    className="w-11 h-11 rounded-xl object-cover object-top bg-accent-light/40 border border-border shrink-0"
+                    src={item.docData.image}
+                    alt={item.docData.name}
+                  />
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-ink truncate">
+                      {item.docData.name}
+                    </p>
+                    <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs text-muted">
+                      <LuClock className="w-3.5 h-3.5 text-primary shrink-0" />
+                      <span>{slotDateFormat(item.slotDate)}</span>
+                    </p>
+                  </div>
+                </div>
+
+                <div className="shrink-0">
+                  {item.cancelled ? (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-semibold text-red-600">
+                      <LuCircleX className="w-3.5 h-3.5" />
+                      <span>Cancelled</span>
+                    </span>
+                  ) : item.isCompleted ? (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-accent-light bg-accent-light/60 px-3 py-1 text-xs font-semibold text-primary-dark">
+                      <LuCircleCheck className="w-3.5 h-3.5 text-primary" />
+                      <span>Completed</span>
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => cancelAppointment(item._id)}
+                      title="Cancel Appointment"
+                      aria-label={`Cancel appointment with ${item.docData.name}`}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-3.5 py-1.5 text-xs font-medium text-muted hover:border-red-300 hover:bg-red-50 hover:text-red-600 transition-colors"
+                    >
+                      <LuCircleX className="w-3.5 h-3.5" />
+                      <span>Cancel</span>
+                    </button>
+                  )}
+                </div>
               </div>
             ))}
           </div>

@@ -1,44 +1,67 @@
 import React, { useContext, useEffect, useState } from "react";
+import {
+  LuCircleCheck,
+  LuCircleX,
+  LuSearch,
+  LuX,
+} from "react-icons/lu";
 import { AdminContext } from "../../context/AdminContext";
 import { AppContext } from "../../context/AppContext";
-import { assets } from "../../assets/assets";
 
 const Appointment = () => {
-  const { aToken, appointments, getAllAppointments,cancelAppointment } = useContext(AdminContext);
+  const { aToken, appointments, getAllAppointments, cancelAppointment } =
+    useContext(AdminContext);
   const { calculateAge, slotDateFormat, currency } = useContext(AppContext);
-  //This creates a state variable searchTerm that stores whatever text the admin types into the search box
   const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
     if (aToken) {
       getAllAppointments();
     }
-  }, [aToken]);
+  }, [aToken, getAllAppointments]);
 
-  // Filter appointments by doctor name
-  const filteredAppointments = appointments.filter((item) => //appointments is your full list (from backend / context).
-    item.docData.name.toLowerCase().includes(searchTerm.toLowerCase()) 
-  );//For each appointment (item), it checks: does the doctor’s name (like "Dr. Sarah Patel") contain the text typed in searchTerm?
-  //If it matches, it keeps that appointment; otherwise, it hides it.
+  const filteredAppointments = appointments.filter((item) =>
+    item.docData.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const displayedAppointments = [...filteredAppointments].reverse();
 
   return (
-    <div className="w-full max-w-6xl m-5">
-      <div className="flex justify-between items-center mb-3">
-        <p className="text-lg font-medium">All Appointments</p>
+    <div className="w-full max-w-6xl space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span className="inline-block rounded-full bg-accent-light px-3 py-1 text-xs font-semibold text-primary-dark">
+            Schedule Management
+          </span>
+          <h1 className="mt-2 text-2xl font-bold text-ink">All Appointments</h1>
+        </div>
 
         {/* Search Bar */}
-        <input
-          type="text"
-          placeholder="Search by doctor name..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="border px-3 py-2 rounded-md text-sm w-64 outline-none focus:ring-2 focus:ring-blue-400"
-        />
+        <div className="relative w-full sm:w-72">
+          <LuSearch className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="text"
+            placeholder="Search by doctor name..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            aria-label="Search appointments by doctor name"
+            className="input-field pl-10 pr-9"
+          />
+          {searchTerm && (
+            <button
+              type="button"
+              onClick={() => setSearchTerm("")}
+              aria-label="Clear search"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink"
+            >
+              <LuX className="w-4 h-4" />
+            </button>
+          )}
+        </div>
       </div>
 
-      <div className="bg-white border rounded text-sm max-h-[80vh] min-h-[60vh] overflow-y-scroll hide-scrollbar">
-        {/* Header row */}
-        <div className="hidden sm:grid grid-cols-[0.5fr_2fr_1fr_2fr_2fr_1fr_1fr] grid-flow-col py-3 px-6 border-b font-semibold text-gray-700 bg-gray-50">
+      <div className="card-surface overflow-hidden text-sm">
+        <div className="hidden md:grid grid-cols-[0.5fr_2fr_0.8fr_2fr_2fr_1fr_1.2fr] py-3.5 px-6 border-b border-border text-xs font-bold uppercase tracking-wider text-muted bg-surface">
           <p>#</p>
           <p>Patient</p>
           <p>Age</p>
@@ -48,44 +71,82 @@ const Appointment = () => {
           <p>Actions</p>
         </div>
 
-        {/* Filtered results */}
-        {filteredAppointments.length > 0 ? (
-          filteredAppointments.reverse().map((item, index) => (
-            <div
-              className="flex flex-wrap justify-between max-sm:gap-2 sm:grid sm:grid-cols-[0.5fr_2fr_1fr_2fr_2fr_1fr_1fr] items-center text-gray-500 py-3 px-6 border-b hover:bg-gray-50"
-              key={index}
-            >
-              <p className="max-sm:hidden">{index + 1}</p>
-              <div className="flex items-center gap-2">
-                <img className="w-8 rounded-full" src={item.userData.image} alt="" />
-                <p>{item.userData.name}</p>
+        <div className="max-h-[72vh] overflow-y-auto hide-scrollbar divide-y divide-border">
+          {displayedAppointments.length > 0 ? (
+            displayedAppointments.map((item, index) => (
+              <div
+                key={item._id || index}
+                className="flex flex-wrap justify-between gap-3 md:grid md:grid-cols-[0.5fr_2fr_0.8fr_2fr_2fr_1fr_1.2fr] items-center text-muted py-3.5 px-5 sm:px-6 hover:bg-surface/70 transition-colors"
+              >
+                <p className="hidden md:block font-medium text-ink">
+                  {index + 1}
+                </p>
+
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <img
+                    className="w-9 h-9 rounded-full object-cover border border-border shrink-0"
+                    src={item.userData.image}
+                    alt={item.userData.name}
+                  />
+                  <p className="font-medium text-ink truncate">
+                    {item.userData.name}
+                  </p>
+                </div>
+
+                <p className="hidden md:block">
+                  {calculateAge(item.userData.dob)}
+                </p>
+
+                <p className="text-xs sm:text-sm text-ink/85">
+                  {slotDateFormat(item.slotDate)}, {item.slotTime}
+                </p>
+
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <img
+                    className="w-9 h-9 rounded-full object-cover bg-accent-light/40 border border-border shrink-0"
+                    src={item.docData.image}
+                    alt={item.docData.name}
+                  />
+                  <p className="font-medium text-ink truncate">
+                    {item.docData.name}
+                  </p>
+                </div>
+
+                <p className="font-semibold text-ink">
+                  {currency}
+                  {item.amount}
+                </p>
+
+                <div>
+                  {item.cancelled ? (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-semibold text-red-600">
+                      <LuCircleX className="w-3.5 h-3.5" />
+                      <span>Cancelled</span>
+                    </span>
+                  ) : item.isCompleted ? (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-accent-light bg-accent-light/60 px-3 py-1 text-xs font-semibold text-primary-dark">
+                      <LuCircleCheck className="w-3.5 h-3.5 text-primary" />
+                      <span>Completed</span>
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => cancelAppointment(item._id)}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-3 py-1.5 text-xs font-medium text-muted hover:border-red-300 hover:bg-red-50 hover:text-red-600 transition-colors"
+                    >
+                      <LuCircleX className="w-3.5 h-3.5" />
+                      <span>Cancel</span>
+                    </button>
+                  )}
+                </div>
               </div>
-              <p className="max-sm:hidden">{calculateAge(item.userData.dob)}</p>
-              <p>
-                {slotDateFormat(item.slotDate)}, {item.slotTime}
-              </p>
-              <div className="flex items-center gap-2">
-                <img className="w-8 rounded-full bg-gray-200" src={item.docData.image} alt="" />
-                <p>{item.docData.name}</p>
-              </div>
-              <p>
-                {currency}
-                {item.amount}
-              </p>
-              {
-                item.cancelled
-                ? <p className='text-red-500 text-xs font-medium'>Cancelled</p>
-                : item.isCompleted
-                  ? <p className='text-green-500 text-xs font-medium'>Completed</p>
-                  : <div className='flex'>
-                      <img onClick={()=>cancelAppointment(item._id)} className='w-10 cursor-pointer' src={assets.cancel_icon} alt="" />
-                    </div>
-              }
-            </div>
-          ))
-        ) : (
-          <p className="text-center text-gray-500 py-10">No appointments found.</p>
-        )}
+            ))
+          ) : (
+            <p className="text-center text-muted py-12">
+              No appointments found.
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );

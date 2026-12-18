@@ -1,33 +1,62 @@
-import React, { useContext } from 'react'
-import {assets} from '../assets/assets'
-import { AdminContext } from '../context/AdminContext'
-import { useNavigate } from 'react-router-dom'
-import { DoctorContext } from '../context/DoctorContext'
+import React, { useContext } from "react";
+import { useNavigate } from "react-router-dom";
+import { LuHeartPulse, LuLogOut } from "react-icons/lu";
+import { AdminContext } from "../context/AdminContext";
+import { DoctorContext } from "../context/DoctorContext";
 
 const Navbar = () => {
+  const { aToken, setAToken } = useContext(AdminContext);
+  const { dToken, setDToken } = useContext(DoctorContext);
+  const navigate = useNavigate();
 
-  const {aToken,setAToken} = useContext(AdminContext)
-  const {dToken,setDToken} = useContext(DoctorContext)
-
-  const navigate = useNavigate()
-
-  const logout = () =>{
-    navigate('/')
-    aToken && setAToken('')
-    aToken && localStorage.removeItem('aToken') //we can logout,before we delete the token from local storage then automatically logout
-    dToken && setDToken('')
-    dToken && localStorage.removeItem('dToken')
-  }
+  const logout = () => {
+    navigate("/");
+    if (aToken) {
+      setAToken("");
+      localStorage.removeItem("aToken");
+    }
+    if (dToken) {
+      setDToken("");
+      localStorage.removeItem("dToken");
+    }
+  };
 
   return (
-    <div className='flex justify-between items-center px-4 sm:px-10 py-3 border-b bg-white'>
-      <div className='flex items-center gap-2 text-xs'>
-        <img className='w-36 sm:w-40 cursor-pointer' src={assets.admin_logo} alt="" />
-        <p className='border px-2.5 py-0.5 rounded-full border-gray-500 text-gray-600'>{aToken ? 'Admin' : 'Doctor'}</p>
-      </div>
-      <button onClick={logout} className='bg-primary text-white text-sm px-10 py-2 rounded-full'>Logout</button>
-    </div>
-  )
-}
+    <header className="sticky top-0 z-30 border-b border-border bg-white/95 backdrop-blur-md">
+      <div className="px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() =>
+              navigate(aToken ? "/admin-dashboard" : "/doctor-dashboard")
+            }
+            className="flex items-center gap-2.5 group"
+            aria-label="Docora Dashboard"
+          >
+            <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary-dark to-primary text-white flex items-center justify-center shadow-xs transition-transform duration-200 group-hover:scale-105">
+              <LuHeartPulse className="w-5 h-5" />
+            </span>
+            <span className="font-heading text-xl font-extrabold tracking-tight text-ink">
+              Docora
+            </span>
+          </button>
 
-export default Navbar
+          <span className="inline-flex items-center rounded-full bg-accent-light/70 border border-accent-light px-3 py-1 text-xs font-semibold text-primary-dark">
+            {aToken ? "Admin" : "Doctor"}
+          </span>
+        </div>
+
+        <button
+          type="button"
+          onClick={logout}
+          className="btn-primary px-5 py-2 text-xs sm:text-sm"
+        >
+          <LuLogOut className="w-4 h-4" />
+          <span>Logout</span>
+        </button>
+      </div>
+    </header>
+  );
+};
+
+export default Navbar;

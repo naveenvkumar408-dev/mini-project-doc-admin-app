@@ -1,17 +1,16 @@
 import React, { useContext } from "react";
-import { Navigate } from "react-router-dom";
-import Login from "./pages/Login";
-import { ToastContainer, toast } from "react-toastify";
+import { Navigate, Route, Routes } from "react-router-dom";
+import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { AdminContext } from "./context/AdminContext";
+import { DoctorContext } from "./context/DoctorContext";
 import Navbar from "./components/Navbar";
 import Sidebar from "./components/Sidebar";
-import { Route, Routes } from "react-router-dom";
+import Login from "./pages/Login";
 import Dashboard from "./pages/Admin/Dashboard";
 import Appointment from "./pages/Admin/Appointment";
 import AddDoctor from "./pages/Admin/AddDoctor";
 import Doctorlist from "./pages/Admin/Doctorlist";
-import { DoctorContext } from "./context/DoctorContext";
 import DoctorDashboard from "./pages/Doctor/DoctorDashboard";
 import DoctorAppointment from "./pages/Doctor/DoctorAppointment";
 import DoctorProfile from "./pages/Doctor/DoctorProfile";
@@ -21,44 +20,46 @@ const App = () => {
   const { dToken } = useContext(DoctorContext);
 
   return aToken || dToken ? (
-    <div className="bg-[#e9f5f9]">
-      <ToastContainer />
+    <div className="min-h-screen flex flex-col bg-surface text-ink">
+      <ToastContainer position="top-right" autoClose={3000} theme="light" />
       <Navbar />
-      <div className="flex items-start">
+      <div className="flex flex-1 items-stretch">
         <Sidebar />
-        <Routes>
-          {/* Redirect root */}
-          <Route
-            path="/"
-            element={
-              aToken ? (
-                <Navigate to="/admin-dashboard" />
-              ) : dToken ? (
-                <Navigate to="/doctor-dashboard" />
-              ) : (
-                <Login />
-              )
-            }
-          />
+        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
+          <Routes>
+            {/* Redirect root */}
+            <Route
+              path="/"
+              element={
+                aToken ? (
+                  <Navigate to="/admin-dashboard" />
+                ) : dToken ? (
+                  <Navigate to="/doctor-dashboard" />
+                ) : (
+                  <Login />
+                )
+              }
+            />
 
-          {/* Admin Route */}
-          <Route path="/admin-dashboard" element={<Dashboard />} />
-          <Route path="/all-appointments" element={<Appointment />} />
-          <Route path="/add-doctor" element={<AddDoctor />} />
-          <Route path="/doctor-list" element={<Doctorlist />} />
+            {/* Admin Route */}
+            <Route path="/admin-dashboard" element={<Dashboard />} />
+            <Route path="/all-appointments" element={<Appointment />} />
+            <Route path="/add-doctor" element={<AddDoctor />} />
+            <Route path="/doctor-list" element={<Doctorlist />} />
 
-          {/* Doctor Route */}
-          <Route path="/doctor-dashboard" element={<DoctorDashboard />} />
-          <Route path="/doctor-appointments" element={<DoctorAppointment />} />
-          <Route path="/doctor-profile" element={<DoctorProfile />} />
-        </Routes>
+            {/* Doctor Route */}
+            <Route path="/doctor-dashboard" element={<DoctorDashboard />} />
+            <Route path="/doctor-appointments" element={<DoctorAppointment />} />
+            <Route path="/doctor-profile" element={<DoctorProfile />} />
+          </Routes>
+        </main>
       </div>
     </div>
   ) : (
-    <>
+    <div className="min-h-screen bg-surface text-ink">
       <Login />
-      <ToastContainer />
-    </>
+      <ToastContainer position="top-right" autoClose={3000} theme="light" />
+    </div>
   );
 };
 
